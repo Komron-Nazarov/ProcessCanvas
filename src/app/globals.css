@@ -87,6 +87,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .animate-toast { animation: toast-in .2s ease-out both; }
 .tutorial-card { box-shadow: 0 20px 55px rgb(15 23 42 / .2); }
 .palette-shell, .properties-shell { display: contents; }
+.more-shell { display: none; }
 .mobile-dock, .mobile-sheet-close { display: none; }
 .status-active { color: #2563eb; }
 .status-completed { color: #059669; }
@@ -143,7 +144,7 @@ body[data-tutorial-step="7"] .top-bar input + div {
   .editor-shell { grid-template-columns: minmax(0, 1fr) !important; padding-bottom: 58px; }
   .canvas-hint, .react-flow__minimap { display: none; }
   .react-flow__controls { bottom: 12px !important; }
-  .palette-shell, .properties-shell {
+  .palette-shell, .properties-shell, .more-shell {
     position: fixed;
     z-index: 45;
     left: 8px;
@@ -160,13 +161,19 @@ body[data-tutorial-step="7"] .top-bar input + div {
     opacity: 0;
     transition: transform .22s ease, opacity .18s ease;
   }
-  .palette-shell.mobile-open, .properties-shell.mobile-open { transform: translateY(0); opacity: 1; }
+  .palette-shell.mobile-open, .properties-shell.mobile-open, .more-shell.mobile-open { transform: translateY(0); opacity: 1; }
   .palette-shell .palette, .properties-shell .properties { width: 100%; max-height: min(68dvh, 560px); min-height: 330px; border: 0; padding-top: 48px; }
   .palette-shell .palette-copy, .palette-shell .palette-hint { display: block; }
   .palette-shell .palette-title { text-align: left; font-size: 10px; }
   .palette-shell .palette-item, .palette-shell .palette-action { justify-content: flex-start; font-size: 10px; }
   .mobile-sheet-close { position: absolute; right: 10px; top: 9px; z-index: 3; display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 9px; color: rgb(var(--muted)); }
-  .mobile-dock { position: fixed; z-index: 44; left: 0; right: 0; bottom: 0; display: grid; height: 58px; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgb(var(--line)); background: rgb(var(--surface) / .97); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(14px); }
+  .mobile-more-content { padding: 48px 16px 18px; }
+  .mobile-more-content button { display: flex; width: 100%; align-items: center; gap: 12px; border: 1px solid rgb(var(--line)); border-radius: 12px; background: rgb(var(--canvas)); padding: 12px; color: rgb(var(--ink)); text-align: left; }
+  .mobile-more-content button > svg { flex: none; color: rgb(var(--brand)); }
+  .mobile-more-content button span { display: block; min-width: 0; }
+  .mobile-more-content button strong { display: block; font-size: 11px; }
+  .mobile-more-content button small { display: block; margin-top: 3px; color: rgb(var(--muted)); font-size: 9px; line-height: 1.4; }
+  .mobile-dock { position: fixed; z-index: 44; left: 0; right: 0; bottom: 0; display: grid; height: 58px; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgb(var(--line)); background: rgb(var(--surface) / .97); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(14px); }
   .mobile-dock button { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 5px; color: rgb(var(--muted)); font-size: 9px; font-weight: 800; }
   .mobile-dock button.active, .mobile-dock button:active { color: rgb(var(--brand)); background: rgb(var(--brand-soft)); }
   .operations-layout { display: block; min-height: 0; max-height: calc(100dvh - 100px); overflow-y: auto; }

@@ -296,4 +296,9 @@ export const ru = {
   "mobile.blocks": "Блоки",
   "mobile.work": "Работа",
   "mobile.details": "Свойства",
+  "mobile.more": "Ещё",
+  "mobile.moreHint": "Обучение, работа с файлами и информация о ProcessCanvas.",
+  "mobile.guideHint": "Центр помощи и интерактивное обучение",
+  "mobile.toolsHint": "Импорт, экспорт и шаблоны процессов",
+  "mobile.aboutHint": "О продукте и его создателе",
 } satisfies TranslationDictionary;

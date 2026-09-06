@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, type NodeTypes } from "@xyflow/react";
-import { BriefcaseBusiness, Boxes, Compass, SlidersHorizontal, X } from "lucide-react";
+import { BriefcaseBusiness, Boxes, CircleHelp, Compass, FolderCog, Info, MoreHorizontal, SlidersHorizontal, X } from "lucide-react";
 import { useEditorStore } from "@/store/editor-store";
 import type { WorkflowNodeType } from "@/types/workflow";
 import { StartNode } from "@/components/nodes/start-node";
@@ -98,7 +98,7 @@ function Workspace() {
   const [showVersions, setShowVersions] = useState(false);
   const [showTools, setShowTools] = useState(false);
   const [showOperations, setShowOperations] = useState(false);
-  const [mobilePanel, setMobilePanel] = useState<"palette" | "properties" | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<"palette" | "properties" | "more" | null>(null);
   const [conflict, setConflict] = useState<ApiProcess | null>(null);
   const hydrated = useEditorStore((state) => state.hydrated);
   const introSeen = useEditorStore((state) => state.introSeen);
@@ -181,8 +181,9 @@ function Workspace() {
       <div className={`palette-shell ${mobilePanel === "palette" ? "mobile-open" : ""}`}><button className="mobile-sheet-close" onClick={() => setMobilePanel(null)} aria-label={t("dialog.close")}><X size={18} /></button><NodePalette /></div>
       <ReactFlowProvider><EditorCanvas /></ReactFlowProvider>
       <div className={`properties-shell ${mobilePanel === "properties" ? "mobile-open" : ""}`}><button className="mobile-sheet-close" onClick={() => setMobilePanel(null)} aria-label={t("dialog.close")}><X size={18} /></button><PropertiesPanel /></div>
+      <div className={`more-shell ${mobilePanel === "more" ? "mobile-open" : ""}`}><button className="mobile-sheet-close" onClick={() => setMobilePanel(null)} aria-label={t("dialog.close")}><X size={18} /></button><div className="mobile-more-content"><div className="section-label">{t("mobile.more")}</div><p className="mt-2 text-[11px] leading-5 text-muted">{t("mobile.moreHint")}</p><div className="mt-4 grid gap-2"><button onClick={() => { setMobilePanel(null); setShowHelp(true); }}><CircleHelp size={18} /><span><strong>{t("top.guide")}</strong><small>{t("mobile.guideHint")}</small></span></button><button onClick={() => { setMobilePanel(null); setShowTools(true); }}><FolderCog size={18} /><span><strong>{t("top.tools")}</strong><small>{t("mobile.toolsHint")}</small></span></button><button onClick={() => { setMobilePanel(null); setShowAbout(true); }}><Info size={18} /><span><strong>{t("top.about")}</strong><small>{t("mobile.aboutHint")}</small></span></button></div></div></div>
     </div>
-    <nav className="mobile-dock" aria-label={t("mobile.navigation")}><button onClick={() => setMobilePanel(mobilePanel === "palette" ? null : "palette")} className={mobilePanel === "palette" ? "active" : ""}><Boxes size={19} /><span>{t("mobile.blocks")}</span></button><button onClick={() => { setMobilePanel(null); setShowOperations(true); }}><BriefcaseBusiness size={19} /><span>{t("mobile.work")}</span></button><button onClick={() => setMobilePanel(mobilePanel === "properties" ? null : "properties")} className={mobilePanel === "properties" ? "active" : ""}><SlidersHorizontal size={19} /><span>{t("mobile.details")}</span></button></nav>
+    <nav className="mobile-dock" aria-label={t("mobile.navigation")}><button onClick={() => setMobilePanel(mobilePanel === "palette" ? null : "palette")} className={mobilePanel === "palette" ? "active" : ""}><Boxes size={19} /><span>{t("mobile.blocks")}</span></button><button onClick={() => { setMobilePanel(null); setShowOperations(true); }}><BriefcaseBusiness size={19} /><span>{t("mobile.work")}</span></button><button onClick={() => setMobilePanel(mobilePanel === "properties" ? null : "properties")} className={mobilePanel === "properties" ? "active" : ""}><SlidersHorizontal size={19} /><span>{t("mobile.details")}</span></button><button onClick={() => setMobilePanel(mobilePanel === "more" ? null : "more")} className={mobilePanel === "more" ? "active" : ""}><MoreHorizontal size={19} /><span>{t("mobile.more")}</span></button></nav>
     {showIntro && <IntroScreen onFinish={finishIntro} />}
     {showWelcome && <Onboarding onStart={beginTutorial} onSkip={skipWelcome} />}
     {tutorialActive && <TutorialOverlay />}

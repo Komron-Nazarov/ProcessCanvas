@@ -73,13 +73,20 @@ test("editor fits a compact desktop viewport", async ({ page }) => {
   expect(overflow).toBe(false);
 });
 
-test("smartphone layout exposes blocks, work and properties without overflow", async ({ page }) => {
+test("smartphone layout exposes all editor sections without overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("main.canvas")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Навигация мобильного редактора" })).toBeVisible();
-  await page.getByRole("button", { name: "Блоки", exact: true }).click();
+  await page.getByRole("button", { name: "Блоки", exact: true }).click({ force: true });
   await expect(page.getByText("Элементы процесса", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Ещё", exact: true }).click();
+  const moreMenu = page.locator(".mobile-more-content");
+  await expect(moreMenu.getByRole("button", { name: /краткое руководство/i })).toBeVisible();
+  await expect(moreMenu.getByRole("button", { name: /Импорт, экспорт и шаблоны/ })).toBeVisible();
+  await expect(moreMenu.getByRole("button", { name: /О ProcessCanvas/ })).toBeVisible();
+  await moreMenu.getByRole("button", { name: /Импорт, экспорт и шаблоны/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Инструменты процесса");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });

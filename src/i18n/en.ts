@@ -294,4 +294,9 @@ export const en = {
   "mobile.blocks": "Blocks",
   "mobile.work": "Work",
   "mobile.details": "Details",
+  "mobile.more": "More",
+  "mobile.moreHint": "Learning, file tools and information about ProcessCanvas.",
+  "mobile.guideHint": "Help center and interactive tutorial",
+  "mobile.toolsHint": "Import, export and workflow templates",
+  "mobile.aboutHint": "About the product and its creator",
 } as const;
