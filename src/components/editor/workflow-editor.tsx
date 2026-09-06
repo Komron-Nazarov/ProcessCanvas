@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, type NodeTypes } from "@xyflow/react";
-import { Compass } from "lucide-react";
+import { BriefcaseBusiness, Boxes, Compass, SlidersHorizontal, X } from "lucide-react";
 import { useEditorStore } from "@/store/editor-store";
 import type { WorkflowNodeType } from "@/types/workflow";
 import { StartNode } from "@/components/nodes/start-node";
@@ -25,6 +25,7 @@ import { ProcessLibrary } from "@/components/account/process-library";
 import { VersionHistory } from "@/components/account/version-history";
 import { MigrationPrompt } from "@/components/account/migration-prompt";
 import { ConflictResolution } from "@/components/account/conflict-resolution";
+import { OperationsHub } from "@/components/operations/operations-hub";
 import { WorkflowTools } from "@/components/experience/workflow-tools";
 import { api, ApiClientError, type ApiProcess } from "@/lib/api-client";
 import { clearServerDraft, loadServerDraft, saveServerDraft } from "@/lib/server-draft";
@@ -96,6 +97,8 @@ function Workspace() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [showVersions, setShowVersions] = useState(false);
   const [showTools, setShowTools] = useState(false);
+  const [showOperations, setShowOperations] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"palette" | "properties" | null>(null);
   const [conflict, setConflict] = useState<ApiProcess | null>(null);
   const hydrated = useEditorStore((state) => state.hydrated);
   const introSeen = useEditorStore((state) => state.introSeen);
@@ -172,9 +175,14 @@ function Workspace() {
   const beginTutorial = () => { setShowWelcome(false); setShowHelp(false); setOnboardingSeen(true); startTutorial(); };
   const reset = () => { clearWorkspace(); resetWorkspace(); setShowAbout(false); setShowIntro(true); notify(t("toast.reset")); };
   if (!hydrated) return <div className="h-dvh bg-canvas" />;
-  return <div className="flex h-dvh min-w-[760px] flex-col overflow-hidden bg-canvas">
-    <TopBar onGuide={() => setShowHelp(true)} onAbout={() => setShowAbout(true)} onRun={() => setShowRun(true)} onAuth={() => setShowAuth(true)} onProcesses={() => { void account.refreshProcesses(); setShowLibrary(true); }} onVersions={() => setShowVersions(true)} onTools={() => setShowTools(true)} />
-    <div className="editor-shell grid min-h-0 flex-1 grid-cols-[220px_minmax(480px,1fr)_292px]"><NodePalette /><ReactFlowProvider><EditorCanvas /></ReactFlowProvider><PropertiesPanel /></div>
+  return <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-canvas">
+    <TopBar onGuide={() => setShowHelp(true)} onAbout={() => setShowAbout(true)} onRun={() => setShowRun(true)} onOperations={() => setShowOperations(true)} onAuth={() => setShowAuth(true)} onProcesses={() => { void account.refreshProcesses(); setShowLibrary(true); }} onVersions={() => setShowVersions(true)} onTools={() => setShowTools(true)} />
+    <div className="editor-shell grid min-h-0 flex-1 grid-cols-[220px_minmax(480px,1fr)_292px]">
+      <div className={`palette-shell ${mobilePanel === "palette" ? "mobile-open" : ""}`}><button className="mobile-sheet-close" onClick={() => setMobilePanel(null)} aria-label={t("dialog.close")}><X size={18} /></button><NodePalette /></div>
+      <ReactFlowProvider><EditorCanvas /></ReactFlowProvider>
+      <div className={`properties-shell ${mobilePanel === "properties" ? "mobile-open" : ""}`}><button className="mobile-sheet-close" onClick={() => setMobilePanel(null)} aria-label={t("dialog.close")}><X size={18} /></button><PropertiesPanel /></div>
+    </div>
+    <nav className="mobile-dock" aria-label={t("mobile.navigation")}><button onClick={() => setMobilePanel(mobilePanel === "palette" ? null : "palette")} className={mobilePanel === "palette" ? "active" : ""}><Boxes size={19} /><span>{t("mobile.blocks")}</span></button><button onClick={() => { setMobilePanel(null); setShowOperations(true); }}><BriefcaseBusiness size={19} /><span>{t("mobile.work")}</span></button><button onClick={() => setMobilePanel(mobilePanel === "properties" ? null : "properties")} className={mobilePanel === "properties" ? "active" : ""}><SlidersHorizontal size={19} /><span>{t("mobile.details")}</span></button></nav>
     {showIntro && <IntroScreen onFinish={finishIntro} />}
     {showWelcome && <Onboarding onStart={beginTutorial} onSkip={skipWelcome} />}
     {tutorialActive && <TutorialOverlay />}
@@ -185,6 +193,7 @@ function Workspace() {
     {showLibrary && <ProcessLibrary onClose={() => setShowLibrary(false)} />}
     {showVersions && <VersionHistory onClose={() => setShowVersions(false)} />}
     {showTools && <WorkflowTools onClose={() => setShowTools(false)} />}
+    {showOperations && <OperationsHub onClose={() => setShowOperations(false)} onSignIn={() => setShowAuth(true)} />}
     {conflict && <ConflictResolution serverProcess={conflict} onLoadServer={() => { useEditorStore.getState().loadServerProcess(conflict); clearServerDraft(); serverSnapshot.current = { id: conflict.id, version: conflict.currentVersion, fingerprint: JSON.stringify([conflict.name, conflict.nodes, conflict.edges]) }; setConflict(null); }} onSaveCopy={async () => { await account.createProcess(true); clearServerDraft(); setConflict(null); }} onKeepLocal={() => setConflict(null)} />}
     {account.migrationNeeded && <MigrationPrompt onOpenLibrary={() => setShowLibrary(true)} />}
   </div>;

@@ -86,6 +86,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .animate-modal { animation: modal-in .18s ease-out both; }
 .animate-toast { animation: toast-in .2s ease-out both; }
 .tutorial-card { box-shadow: 0 20px 55px rgb(15 23 42 / .2); }
+.palette-shell, .properties-shell { display: contents; }
+.mobile-dock, .mobile-sheet-close { display: none; }
+.status-active { color: #2563eb; }
+.status-completed { color: #059669; }
+.status-cancelled { color: #64748b; }
 body[data-tutorial-step="0"] [data-tutorial-target="palette-start"],
 body[data-tutorial-step="1"] [data-tutorial-target="palette-task"],
 body[data-tutorial-step="4"] [data-tutorial-target="palette-approval"],
@@ -121,6 +126,52 @@ body[data-tutorial-step="7"] .top-bar input + div {
   .brand-area > div > div:last-child { display: none; }
   .top-bar .run-button { width: 32px; padding-inline: 0; font-size: 0; }
   .top-bar .run-button svg { margin: auto; }
+}
+@media (max-width: 720px) {
+  .top-bar { height: 60px; gap: 6px; padding-inline: 9px; }
+  .brand-area { min-width: 42px; width: 42px; }
+  .brand-area > div { display: none; }
+  .brand-mark { width: 36px; height: 36px; }
+  .top-bar > .h-8 { display: none; }
+  .top-bar > div:nth-last-child(1) > .icon-button,
+  .top-bar > div:nth-last-child(1) > .secondary-button:not(.operations-button) { display: none; }
+  .top-bar > div:nth-last-child(1) > .icon-button:has(+ .operations-button) { display: inline-flex; }
+  .top-bar .language-switch { display: flex; margin-left: 0; }
+  .top-bar .operations-button, .top-bar .run-button { width: 38px; height: 38px; justify-content: center; padding: 0; font-size: 0; }
+  .top-bar input { font-size: 12px; }
+  .top-bar input + div { margin-left: 8px; max-width: 130px; overflow: hidden; white-space: nowrap; }
+  .editor-shell { grid-template-columns: minmax(0, 1fr) !important; padding-bottom: 58px; }
+  .canvas-hint, .react-flow__minimap { display: none; }
+  .react-flow__controls { bottom: 12px !important; }
+  .palette-shell, .properties-shell {
+    position: fixed;
+    z-index: 45;
+    left: 8px;
+    right: 8px;
+    bottom: 66px;
+    display: block;
+    max-height: min(68dvh, 560px);
+    overflow: hidden;
+    border: 1px solid rgb(var(--line));
+    border-radius: 18px;
+    background: rgb(var(--surface));
+    box-shadow: 0 22px 60px rgb(15 23 42 / .24);
+    transform: translateY(calc(100% + 90px));
+    opacity: 0;
+    transition: transform .22s ease, opacity .18s ease;
+  }
+  .palette-shell.mobile-open, .properties-shell.mobile-open { transform: translateY(0); opacity: 1; }
+  .palette-shell .palette, .properties-shell .properties { width: 100%; max-height: min(68dvh, 560px); min-height: 330px; border: 0; padding-top: 48px; }
+  .palette-shell .palette-copy, .palette-shell .palette-hint { display: block; }
+  .palette-shell .palette-title { text-align: left; font-size: 10px; }
+  .palette-shell .palette-item, .palette-shell .palette-action { justify-content: flex-start; font-size: 10px; }
+  .mobile-sheet-close { position: absolute; right: 10px; top: 9px; z-index: 3; display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 9px; color: rgb(var(--muted)); }
+  .mobile-dock { position: fixed; z-index: 44; left: 0; right: 0; bottom: 0; display: grid; height: 58px; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgb(var(--line)); background: rgb(var(--surface) / .97); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(14px); }
+  .mobile-dock button { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 5px; color: rgb(var(--muted)); font-size: 9px; font-weight: 800; }
+  .mobile-dock button.active, .mobile-dock button:active { color: rgb(var(--brand)); background: rgb(var(--brand-soft)); }
+  .operations-layout { display: block; min-height: 0; max-height: calc(100dvh - 100px); overflow-y: auto; }
+  .operations-layout > aside { border-right: 0; border-bottom: 1px solid rgb(var(--line)); }
+  [role="dialog"] { max-height: calc(100dvh - 16px); overflow: hidden; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
