@@ -86,6 +86,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .animate-modal { animation: modal-in .18s ease-out both; }
 .animate-toast { animation: toast-in .2s ease-out both; }
 .tutorial-card { box-shadow: 0 20px 55px rgb(15 23 42 / .2); }
+.author-logo { display: block; flex: none; border-radius: 9999px; object-fit: cover; box-shadow: 0 0 0 1px rgb(var(--line)), 0 6px 18px rgb(15 23 42 / .16); }
+.author-logo-intro { box-shadow: 0 0 0 1px rgb(255 255 255 / .24), 0 8px 24px rgb(0 0 0 / .3); }
 .palette-shell, .properties-shell { display: contents; }
 .more-shell { display: none; }
 .mobile-dock, .mobile-sheet-close { display: none; }

@@ -65,6 +65,15 @@ test("language and theme persist after reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Use light theme" })).toBeVisible();
 });
 
+test("brand logo is visible beside the author credit", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "О ProcessCanvas" }).click();
+  const logo = page.getByRole("dialog").locator('img[src*="kn-logo7.png"]');
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+  expect(await logo.evaluate((image) => getComputedStyle(image).borderRadius)).not.toBe("0px");
+});
+
 test("editor fits a compact desktop viewport", async ({ page }) => {
   await page.setViewportSize({ width: 850, height: 700 });
   await page.goto("/");
