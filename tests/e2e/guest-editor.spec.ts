@@ -61,7 +61,7 @@ test("language and theme persist after reload", async ({ page }) => {
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await page.waitForTimeout(900);
   await page.reload();
-  await expect(page.getByText("Workflow design studio", { exact: true })).toBeVisible();
+  await expect(page.getByText("Workflows that get work done", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Use light theme" })).toBeVisible();
 });
 
@@ -69,6 +69,17 @@ test("editor fits a compact desktop viewport", async ({ page }) => {
   await page.setViewportSize({ width: 850, height: 700 });
   await page.goto("/");
   await expect(page.locator("main.canvas")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(overflow).toBe(false);
+});
+
+test("smartphone layout exposes blocks, work and properties without overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("main.canvas")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Навигация мобильного редактора" })).toBeVisible();
+  await page.getByRole("button", { name: "Блоки", exact: true }).click();
+  await expect(page.getByText("Элементы процесса", { exact: true })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });

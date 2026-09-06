@@ -8,3 +8,6 @@ backend
 coverage
 playwright-report
 test-results
+/.next-e2e/
+/test-results/
+/playwright-report/

@@ -1,13 +1,14 @@
-FROM node:22-alpine AS dependencies
+FROM node:22-alpine AS toolchain
 WORKDIR /app
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@11.19.0 --activate
+
+FROM toolchain AS dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=processcanvas-pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --fetch-retries 5 --fetch-timeout 120000
 
-FROM node:22-alpine AS builder
+FROM toolchain AS builder
 WORKDIR /app
-RUN corepack enable
 ARG GO_API_URL=http://backend:8080
 ENV GO_API_URL=$GO_API_URL
 ENV NEXT_STANDALONE=true
