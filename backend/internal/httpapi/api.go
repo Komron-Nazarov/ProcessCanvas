@@ -14,23 +14,25 @@ import (
 	authservice "processcanvas/backend/internal/auth"
 	"processcanvas/backend/internal/config"
 	"processcanvas/backend/internal/domain"
+	executionservice "processcanvas/backend/internal/execution"
 	appmiddleware "processcanvas/backend/internal/middleware"
 	processservice "processcanvas/backend/internal/process"
 )
 
 type API struct {
-	cfg       config.Config
-	pool      *pgxpool.Pool
-	auth      *authservice.Service
-	processes *processservice.Service
-	logger    *slog.Logger
+	cfg        config.Config
+	pool       *pgxpool.Pool
+	auth       *authservice.Service
+	processes  *processservice.Service
+	executions *executionservice.Service
+	logger     *slog.Logger
 }
 type sessionKey string
 
 const currentSessionKey sessionKey = "session"
 
 func New(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) http.Handler {
-	api := &API{cfg: cfg, pool: pool, auth: authservice.New(pool, cfg.SessionTTL), processes: processservice.New(pool), logger: logger}
+	api := &API{cfg: cfg, pool: pool, auth: authservice.New(pool, cfg.SessionTTL), processes: processservice.New(pool), executions: executionservice.New(pool), logger: logger}
 	authLimiter := appmiddleware.NewRateLimiter(cfg.AuthRateLimit, time.Minute)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", api.health)
@@ -47,7 +49,13 @@ func New(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) http.Handle
 	mux.Handle("GET /api/processes/{id}/versions", api.requireAuth(http.HandlerFunc(api.listVersions)))
 	mux.Handle("POST /api/processes/{id}/versions", api.requireAuth(http.HandlerFunc(api.checkpoint)))
 	mux.Handle("POST /api/processes/{id}/versions/{version}/restore", api.requireAuth(http.HandlerFunc(api.restoreVersion)))
+	mux.Handle("POST /api/processes/{id}/runs", api.requireAuth(http.HandlerFunc(api.startRun)))
+	mux.Handle("GET /api/runs", api.requireAuth(http.HandlerFunc(api.listRuns)))
+	mux.Handle("GET /api/runs/{id}", api.requireAuth(http.HandlerFunc(api.getRun)))
+	mux.Handle("POST /api/runs/{id}/advance", api.requireAuth(http.HandlerFunc(api.advanceRun)))
+	mux.Handle("POST /api/runs/{id}/cancel", api.requireAuth(http.HandlerFunc(api.cancelRun)))
 	var handler http.Handler = mux
+	handler = appmiddleware.OriginGuard(cfg.FrontendURL, handler)
 	handler = appmiddleware.CORS(cfg.FrontendURL, handler)
 	handler = appmiddleware.Log(logger, handler)
 	handler = appmiddleware.Recover(logger, handler)
@@ -264,6 +272,106 @@ func (a *API) restoreVersion(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{"process": p})
 }
+
+type startRunInput struct {
+	DueAt *time.Time
+}
+
+type runActionInput struct {
+	Branch string
+	Note   string
+}
+
+func (a *API) startRun(w http.ResponseWriter, r *http.Request) {
+	var input startRunInput
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	run, err := a.executions.Start(r.Context(), currentSession(r).User.ID, r.PathValue("id"), input.DueAt)
+	if err != nil {
+		a.executionError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"run": run})
+}
+
+func (a *API) listRuns(w http.ResponseWriter, r *http.Request) {
+	workspaceID := r.URL.Query().Get("workspaceId")
+	if workspaceID == "" {
+		writeError(w, 400, "workspace_required", "workspaceId is required", nil)
+		return
+	}
+	status := r.URL.Query().Get("status")
+	if status != "" && status != "active" && status != "completed" && status != "cancelled" {
+		writeError(w, 400, "invalid_status", "status is invalid", nil)
+		return
+	}
+	runs, err := a.executions.List(r.Context(), currentSession(r).User.ID, workspaceID, status)
+	if err != nil {
+		a.executionError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"runs": runs})
+}
+
+func (a *API) getRun(w http.ResponseWriter, r *http.Request) {
+	run, err := a.executions.Get(r.Context(), currentSession(r).User.ID, r.PathValue("id"))
+	if err != nil {
+		a.executionError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"run": run})
+}
+
+func (a *API) advanceRun(w http.ResponseWriter, r *http.Request) {
+	var input runActionInput
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	if len(strings.TrimSpace(input.Note)) > 1000 {
+		writeError(w, 400, "validation_error", "Request validation failed", map[string]string{"note": "too_long"})
+		return
+	}
+	run, err := a.executions.Advance(r.Context(), currentSession(r).User.ID, r.PathValue("id"), input.Branch, input.Note)
+	if err != nil {
+		a.executionError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"run": run})
+}
+
+func (a *API) cancelRun(w http.ResponseWriter, r *http.Request) {
+	var input runActionInput
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	if len(strings.TrimSpace(input.Note)) > 1000 {
+		writeError(w, 400, "validation_error", "Request validation failed", map[string]string{"note": "too_long"})
+		return
+	}
+	run, err := a.executions.Cancel(r.Context(), currentSession(r).User.ID, r.PathValue("id"), input.Note)
+	if err != nil {
+		a.executionError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"run": run})
+}
+
+func (a *API) executionError(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
+	case errors.Is(err, executionservice.ErrNotFound):
+		writeError(w, 404, "not_found", "Resource was not found", nil)
+	case errors.Is(err, executionservice.ErrForbidden):
+		writeError(w, 403, "forbidden", "You do not have permission for this action", nil)
+	case errors.Is(err, executionservice.ErrInvalidWorkflow):
+		writeError(w, 422, "workflow_not_executable", "Fix the workflow structure before starting it", nil)
+	case errors.Is(err, executionservice.ErrInvalidTransition):
+		writeError(w, 409, "invalid_run_transition", "This run cannot perform that action", nil)
+	default:
+		a.internal(w, r, err)
+	}
+}
+
 func (a *API) processError(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.Is(err, processservice.ErrNotFound) {
 		writeError(w, 404, "not_found", "Resource was not found", nil)
