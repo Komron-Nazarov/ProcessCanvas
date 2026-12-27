@@ -2,9 +2,9 @@
 
 **Русский · [English summary](#english-summary)**
 
-ProcessCanvas — визуальная система бизнес-процессов для менеджеров, аналитиков и небольших команд. Она помогает без программирования спроектировать порядок работы, а затем запустить его в деле: проводить задачи по шагам, назначать ответственных, следить за сроками и сохранять прозрачную историю.
+ProcessCanvas — редактор бизнес-процессов для менеджеров, аналитиков и небольших команд. Процесс рисуется схемой, а затем запускается: задачи идут по шагам, у каждой есть ответственный и срок, действия пишутся в журнал.
 
-Проект спроектирован и разработан **Комроном Назаровым** как законченный portfolio-продукт с архитектурой B2B SaaS.
+**Статус:** в разработке, версия 0.1.0. Живая версия: [processcanvas.vercel.app](https://processcanvas.vercel.app).
 
 <p align="center">
   <img src="docs/screenshots/editor.png" alt="Редактор процесса: шаблон согласования закупки" width="760">
@@ -13,25 +13,17 @@ ProcessCanvas — визуальная система бизнес-процес�
   <img src="docs/screenshots/run.png" alt="Пошаговый запуск процесса" width="760">
 </p>
 
-Живая версия: [processcanvas.vercel.app](https://processcanvas.vercel.app).
+## Возможности
 
-## Возможности v1.0
-
-- визуальный редактор React Flow с блоками Start, Task, Approval, Condition и End;
-- undo/redo, горячие клавиши, валидация, пошаговая Run-симуляция и девятишаговое обучение;
-- русский и английский интерфейс, светлая/тёмная тема, Help Center и адаптивная компоновка;
-- гостевой local-first режим, autosave и восстановление после перезагрузки;
-- безопасный импорт и экспорт версионированного JSON;
-- шаблоны согласования закупки, отпуска и приёма сотрудника;
-- регистрация, вход, выход и личная рабочая область;
-- создание, открытие, переименование и удаление серверных процессов;
-- перенос гостевого процесса в аккаунт без автоматического удаления локальной копии;
-- серверный autosave, offline-черновик, автоматический retry и понятное разрешение конфликтов `409`;
-- контрольные точки, история версий и восстановление без удаления истории.
-- рабочие запуски сохранённых процессов с текущим шагом, ответственным, сроком и статусом;
-- выполнение шагов, выбор веток Yes/No, комментарии и неизменяемый журнал действий;
-- отдельный Operations-центр с активными, завершёнными и просроченными запусками;
-- мобильная навигация и нижние панели редактора для экранов смартфонов.
+- редактор с блоками Start, Task, Approval, Condition и End, undo/redo и горячими клавишами;
+- проверка схемы и пошаговая симуляция;
+- рабочие запуски: текущий шаг, ответственный, срок, ветки Yes/No, комментарии и журнал;
+- раздел «Работа» с активными, завершёнными и просроченными запусками;
+- гостевой режим без регистрации, данные хранятся в браузере;
+- аккаунт с серверным сохранением, контрольными точками и восстановлением версий;
+- черновик при потере сети и выбор версии при конфликте;
+- импорт и экспорт в JSON, шаблоны закупки, отпуска и приёма сотрудника;
+- русский и английский интерфейс, светлая и тёмная темы, версия для телефона.
 
 ## Архитектура
 
@@ -49,7 +41,7 @@ Browser
                  └─ pgx → PostgreSQL 17
 ```
 
-Next.js обслуживает интерфейс и проксирует запросы. Бизнес-API полностью находится в отдельном Go-сервисе; старые Next.js API routes и Drizzle отсутствуют. Raw SQL-миграции встроены в Go-бинарник и применяются при старте.
+Next.js обслуживает интерфейс и проксирует запросы. Вся серверная логика в Go-сервисе. SQL-миграции встроены в Go-бинарник и применяются при старте.
 
 Основные каталоги:
 
@@ -66,47 +58,37 @@ src/lib/                     persistence, API client, validation и file format
 tests/e2e/                   Playwright-сценарии
 ```
 
-## Локальный запуск в Windows PowerShell
+## Локальный запуск
 
-Нужны Node.js 22+, pnpm, Go 1.24+ и Docker Desktop.
+Всё в контейнерах, нужен только Docker:
 
-Установите frontend-зависимости и поднимите PostgreSQL:
-
-```powershell
-cd C:\ProcessCanvas
-pnpm install
-docker compose up -d postgres
-```
-
-Запустите Go API **из папки `backend`**:
-
-```powershell
-cd C:\ProcessCanvas\backend
-
-$env:DATABASE_URL="postgres://processcanvas:processcanvas@localhost:5433/processcanvas?sslmode=disable"
-$env:FRONTEND_URL="http://localhost:3000"
-
-go run ./cmd/server
-```
-
-В другом окне запустите frontend:
-
-```powershell
-cd C:\ProcessCanvas
-$env:GO_API_URL="http://localhost:8080"
-pnpm dev
-```
-
-Откройте [http://localhost:3000](http://localhost:3000). Проверки API: [health](http://localhost:8080/health) и [readiness](http://localhost:8080/ready). Гостевой редактор работает без Go/PostgreSQL, но аккаунты и серверное сохранение требуют оба сервиса.
-
-Полный контейнерный запуск:
-
-```powershell
-cd C:\ProcessCanvas
+```sh
+git clone https://github.com/Komron-Nazarov/ProcessCanvas.git
+cd ProcessCanvas
 docker compose up --build
 ```
 
-Для локальной разработки можно продолжать запускать только `postgres` командой `docker compose up -d postgres`.
+Приложение откроется на [localhost:3000](http://localhost:3000).
+
+Для разработки нужны Node.js 22+, pnpm, Go 1.24+ и Docker. Сначала база и API:
+
+```sh
+docker compose up -d postgres
+cd backend
+export DATABASE_URL="postgres://processcanvas:processcanvas@localhost:5433/processcanvas?sslmode=disable"
+export FRONTEND_URL="http://localhost:3000"
+go run ./cmd/server
+```
+
+Во втором терминале, из корня репозитория:
+
+```sh
+pnpm install
+export GO_API_URL="http://localhost:8080"
+pnpm dev
+```
+
+В PowerShell вместо `export NAME="value"` используйте `$env:NAME="value"`. Проверка API: [health](http://localhost:8080/health) и [ready](http://localhost:8080/ready). Гостевой редактор работает и без API.
 
 ## Конфигурация
 
@@ -135,43 +117,32 @@ Go поддерживает `DATABASE_URL`, `HTTP_PORT`, `FRONTEND_URL`, `APP_EN
 
 ## Тесты
 
-Frontend unit-тесты покрывают JSON-формат, строгий импорт, шаблоны, графовую валидацию, симуляцию и offline draft:
-
-```powershell
-cd C:\ProcessCanvas
+```sh
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
 ```
 
-Go unit/HTTP integration-тесты:
+Go, из папки `backend`:
 
-```powershell
-cd C:\ProcessCanvas\backend
+```sh
 go vet ./...
 go test ./...
 ```
 
-Полный integration-тест создаёт случайную PostgreSQL-схему и удаляет её вместе с данными после завершения:
+Для интеграционного теста API задайте `TEST_DATABASE_URL`: он создаёт временную схему в PostgreSQL и удаляет её после завершения.
 
-```powershell
-cd C:\ProcessCanvas\backend
-$env:TEST_DATABASE_URL="postgres://processcanvas:processcanvas@localhost:5433/processcanvas?sslmode=disable"
-go test ./internal/httpapi -run TestProcessAPIIntegration -v -count=1
-```
+Сценарии в браузере, при запущенных API и базе:
 
-Playwright:
-
-```powershell
-cd C:\ProcessCanvas
+```sh
 pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-GitHub Actions выполняет lint, typecheck, unit tests, production build, Go formatting/vet/integration tests, Playwright и сборку обоих контейнеров. CI использует отдельный чистый PostgreSQL service container и не требует production-секретов.
+GitHub Actions запускает эти проверки на каждый push в `master` и собирает оба контейнера.
 
-## Безопасность и production-основа
+## Безопасность
 
 - bcrypt для паролей; в PostgreSQL хранится только SHA-256-хеш случайного session token;
 - `HttpOnly`, `SameSite=Lax`, а в production также `Secure` cookie;
@@ -182,23 +153,17 @@ GitHub Actions выполняет lint, typecheck, unit tests, production build,
 - почасовая очистка просроченных сессий, graceful shutdown, отдельные health/readiness;
 - multi-stage образы и запуск контейнеров от непривилегированных пользователей.
 
-## Подготовка релиза и деплоя
+## Ограничения
 
-Перед публичным `v1.0.0` выполните [release checklist](docs/RELEASE_CHECKLIST.md), добавьте настоящие изображения в [docs/screenshots](docs/screenshots/README.md), настройте резервные копии PostgreSQL, HTTPS, мониторинг `/health` и `/ready`, затем проверьте миграции и rollback на production-подобной копии. Тег, GitHub Release и deployment в этом репозитории намеренно не выполняются автоматически.
-
-## Известные ограничения и roadmap после v1.0
-
-- нет приглашений участников и UI управления ролями;
-- ответственный шага пока задаётся текстом, а не выбирается из участников workspace;
-- нет уведомлений о приближении срока и регулярных повторяющихся запусков;
-- нет realtime-совместного редактирования и графического diff версий;
+- нет приглашений участников и управления ролями в интерфейсе;
+- ответственный шага вводится текстом, а не выбирается из участников;
+- нет уведомлений о сроках и повторяющихся запусков;
+- нет совместного редактирования в реальном времени;
 - нет подтверждения email и восстановления пароля;
-- нет AI-помощника, продуктовой аналитики и production observability;
-- offline-режим хранит один recovery draft текущего серверного процесса;
-- пользовательский текст блоков не переводится автоматически при смене языка.
+- без сети хранится один черновик текущего процесса.
 
-После релиза: командные workspace, каталог участников и назначения, уведомления, повторяющиеся запуски, совместное редактирование, visual diff, email flows, AI-помощник и аналитика процессов.
+Список проверок перед релизом: [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
 ## English summary
 
-ProcessCanvas is a localized workflow system with a Next.js/TypeScript frontend, standalone Go API and PostgreSQL. Beyond visual design, authenticated teams can start immutable workflow runs, complete steps and decision branches, track owners and deadlines, and review an accountable activity log. It also supports guest editing, import/export, templates, optimistic autosave with offline recovery, checkpoints, version restore, validation, simulation, guided learning and a smartphone layout.
+ProcessCanvas is a visual workflow editor and runner. You draw a process, start it, complete steps, choose branches, set owners and deadlines, and read the activity log. Guests can edit in the browser without an account; signed-in users get server storage, version history and conflict handling. The frontend is Next.js, TypeScript and React Flow, the API is Go with PostgreSQL. In development, version 0.1.0.
