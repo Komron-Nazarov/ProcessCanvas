@@ -6,6 +6,15 @@ ProcessCanvas — визуальная система бизнес-процес�
 
 Проект спроектирован и разработан **Комроном Назаровым** как законченный portfolio-продукт с архитектурой B2B SaaS.
 
+<p align="center">
+  <img src="docs/screenshots/editor.png" alt="Редактор процесса: шаблон согласования закупки" width="760">
+</p>
+<p align="center">
+  <img src="docs/screenshots/run.png" alt="Пошаговый запуск процесса" width="760">
+</p>
+
+Живая версия: [processcanvas.vercel.app](https://processcanvas.vercel.app).
+
 ## Возможности v1.0
 
 - визуальный редактор React Flow с блоками Start, Task, Approval, Condition и End;
